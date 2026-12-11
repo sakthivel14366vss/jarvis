@@ -1637,7 +1637,7 @@ async function prompt(text, image = null, note = '', byVoice = false, news = nul
     const lim = controller.signal.aborted || stalled || config.provider === 'local' || !(config.hybrid || config.backups) ? null : limitFrom(err);
     if (lim) {
       // A model that's gone from the account is skipped on its own; anything else takes its whole platform out for a while.
-      limits.mark(lim.kind === 'missing' ? `${config.provider}:${config.model}` : config.provider, lim.until, lim.kind);
+      limits.mark(lim.kind === 'missing' || (config.provider === 'gemini' && isQuota(lim.kind)) ? `${config.provider}:${config.model}` : config.provider, lim.until, lim.kind);
       logLine('limit', { provider: config.provider, model: config.model, kind: lim.kind, until: lim.until });
       if (retryCount < 2 && firstFree(chainOrder(), limits).pick) {
         retryNext = { text, image, note, byVoice, listenAfter, news, info: { text, from: modelName(config.model), untilText: untilWords(lim.until), kind: lim.kind, count: retryCount + 1 } };
